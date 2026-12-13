@@ -7,9 +7,9 @@ import PageHeader from "@/components/ui/page-header";
 export const metadata: Metadata = { title: "Team" };
 
 const PEOPLE = [
-  { name: "Puttipong Atichartsintop", role: "Developer", note: "Student ID 36927 · Class M.4/6", photo: "phutthiphong" },
-  { name: "Atitouch Duangngam", role: "Developer", note: "Student ID 37157 · Class M.4/3", photo: "athithat" },
-  { name: "Master Aekkarat Wongchalee", role: "Advisor", note: "Project advisor", photo: "advisor" },
+  { name: "Puttipong Atichartsintop", role: "Developer", photo: "phutthiphong" },
+  { name: "Atitouch Duangngam", role: "Developer", photo: "athithat" },
+  { name: "Master Aekkarat Wongchalee", role: "Advisor", photo: "advisor" },
 ];
 
 export default function Page() {
@@ -30,10 +30,7 @@ export default function Page() {
                   width={640}
                 />
               </div>
-              <div className="flex flex-col gap-0.5">
-                <p className="text-body font-medium">{person.name}</p>
-                <p className="text-caption text-ink-secondary">{person.note}</p>
-              </div>
+              <p className="text-body font-medium">{person.name}</p>
             </CardPanel>
           </Card>
         ))}
