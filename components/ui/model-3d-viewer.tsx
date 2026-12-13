@@ -85,66 +85,69 @@ export default function Model3DViewer() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-3 pt-2 pb-4">
         <div
           aria-label="Model controls"
-          className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-card pr-1 shadow-custom"
+          className="pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-card sm:pr-1 shadow-custom"
           role="toolbar"
         >
           <SegmentedControl flat label="View" onChange={(value) => show(scene, value)} options={FORMS} tall value={form} />
-          {divider}
-          <div className="flex items-center max-sm:pr-1">
-            <Button aria-label="Zoom out" disabled={zoom <= 0.25} iconOnly onClick={() => stepZoom(-1)} shape="pill" size="sm" variant="ghost">
-              <MinusIcon />
-            </Button>
+          {/* Phones keep only Expanded / Assembled. */}
+          <div className="flex items-center gap-0.5 max-sm:hidden">
+            {divider}
+            <div className="flex items-center max-sm:pr-1">
+              <Button aria-label="Zoom out" disabled={zoom <= 0.25} iconOnly onClick={() => stepZoom(-1)} shape="pill" size="sm" variant="ghost">
+                <MinusIcon />
+              </Button>
+              <Button
+                aria-label="Fit to screen"
+                className="min-w-16 max-sm:sr-only"
+                disabled={zoom === 1}
+                onClick={() => {
+                  setZoom(1);
+                  send({ cmd: "camera", dir: "3d" });
+                }}
+                shape="pill"
+                size="sm"
+                title="Fit to screen"
+                variant="ghost"
+              >
+                {Math.round(zoom * 100)}%
+              </Button>
+              <Button aria-label="Zoom in" disabled={zoom >= 4} iconOnly onClick={() => stepZoom(1)} shape="pill" size="sm" variant="ghost">
+                <PlusIcon />
+              </Button>
+            </div>
+            {divider}
             <Button
-              aria-label="Fit to screen"
-              className="min-w-16 max-sm:sr-only"
-              disabled={zoom === 1}
+              aria-pressed={labels}
               onClick={() => {
-                setZoom(1);
-                send({ cmd: "camera", dir: "3d" });
+                setLabels(!labels);
+                send({ cmd: "labels", on: !labels });
               }}
               shape="pill"
               size="sm"
-              title="Fit to screen"
               variant="ghost"
             >
-              {Math.round(zoom * 100)}%
+              {labels ? "Labels on" : "Labels off"}
             </Button>
-            <Button aria-label="Zoom in" disabled={zoom >= 4} iconOnly onClick={() => stepZoom(1)} shape="pill" size="sm" variant="ghost">
-              <PlusIcon />
+            <Button
+              aria-pressed={shell}
+              onClick={() => {
+                setShell(!shell);
+                send({ cmd: "xray", on: !shell });
+              }}
+              shape="pill"
+              size="sm"
+              variant="ghost"
+            >
+              {shell ? "Shell clear" : "Shell solid"}
+            </Button>
+            {divider}
+            <Button aria-label="Download image" iconOnly onClick={() => send({ cmd: "shot" })} shape="pill" size="sm" variant="ghost">
+              <DownloadIcon />
+            </Button>
+            <Button aria-label="Reset view" iconOnly onClick={() => show(scene, form)} shape="pill" size="sm" variant="ghost">
+              <RefreshIcon />
             </Button>
           </div>
-          {divider}
-          <Button
-            aria-pressed={labels}
-            onClick={() => {
-              setLabels(!labels);
-              send({ cmd: "labels", on: !labels });
-            }}
-            shape="pill"
-            size="sm"
-            variant="ghost"
-          >
-            {labels ? "Labels on" : "Labels off"}
-          </Button>
-          <Button
-            aria-pressed={shell}
-            onClick={() => {
-              setShell(!shell);
-              send({ cmd: "xray", on: !shell });
-            }}
-            shape="pill"
-            size="sm"
-            variant="ghost"
-          >
-            {shell ? "Shell clear" : "Shell solid"}
-          </Button>
-          {divider}
-          <Button aria-label="Download image" iconOnly onClick={() => send({ cmd: "shot" })} shape="pill" size="sm" variant="ghost">
-            <DownloadIcon />
-          </Button>
-          <Button aria-label="Reset view" iconOnly onClick={() => show(scene, form)} shape="pill" size="sm" variant="ghost">
-            <RefreshIcon />
-          </Button>
         </div>
       </div>
     </div>
