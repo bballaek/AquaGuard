@@ -1,0 +1,264 @@
+{
+ "dependencies": "node_modules",
+ "modelScripts": [
+  "model.js"
+ ],
+ "drawings": [
+  {
+   "id": "aquaguard-v2",
+   "title": "AquaGuard V2",
+   "description": "Concept illustration of the AquaGuard V2 buoy, built from the dimensions of the 1:2 booth model. Not a fabrication drawing.",
+   "concept": true,
+   "initialView": "assembled",
+   "parts": [
+    {
+     "id": "lid",
+     "name": "Top hemisphere"
+    },
+    {
+     "id": "solar-panel",
+     "name": "10 W solar panel"
+    },
+    {
+     "id": "electronics",
+     "name": "ESP32 + ADS1115 board"
+    },
+    {
+     "id": "battery",
+     "name": "18650 battery pack"
+    },
+    {
+     "id": "hull",
+     "name": "Bottom hemisphere"
+    },
+    {
+     "id": "arm-temp",
+     "name": "Temperature arm"
+    },
+    {
+     "id": "probe-temp",
+     "name": "Temperature probe"
+    },
+    {
+     "id": "arm-ph",
+     "name": "pH arm"
+    },
+    {
+     "id": "probe-ph",
+     "name": "pH probe"
+    },
+    {
+     "id": "arm-tds",
+     "name": "TDS arm"
+    },
+    {
+     "id": "probe-tds",
+     "name": "TDS probe"
+    },
+    {
+     "id": "arm-turb",
+     "name": "Turbidity arm"
+    },
+    {
+     "id": "probe-turb",
+     "name": "Turbidity sensor"
+    },
+    {
+     "id": "keel-tube",
+     "name": "Treatment leg tube"
+    },
+    {
+     "id": "iron-plates",
+     "name": "Iron electrode plates"
+    },
+    {
+     "id": "electrode-cage",
+     "name": "Electrode cage"
+    }
+   ],
+   "parameters": [],
+   "colors": {
+    "hues": {
+     "lid": 205,
+     "solar-panel": 235,
+     "hull": 205,
+     "arm-temp": 205,
+     "probe-temp": 25,
+     "arm-ph": 205,
+     "probe-ph": 255,
+     "arm-tds": 205,
+     "probe-tds": 60,
+     "arm-turb": 205,
+     "probe-turb": 305,
+     "keel-tube": 205,
+     "iron-plates": 40,
+     "electrode-cage": 40,
+     "electronics": 145,
+     "battery": 15
+    },
+    "fills": [
+     "lid",
+     "solar-panel",
+     "hull",
+     "arm-temp",
+     "probe-temp",
+     "arm-ph",
+     "probe-ph",
+     "arm-tds",
+     "probe-tds",
+     "arm-turb",
+     "probe-turb",
+     "keel-tube",
+     "iron-plates",
+     "electronics",
+     "battery"
+    ]
+   },
+   "short": "Buoy",
+   "angle": [
+    -68,
+    22
+   ]
+  },
+  {
+   "id": "aquaguard-inside",
+   "title": "Inside the float",
+   "description": "Concept layout of the electronics inside the AquaGuard float. Positions and sizes are illustrative.",
+   "concept": true,
+   "initialView": "exploded",
+   "parts": [
+    {
+     "id": "bowl",
+     "name": "Bottom hemisphere"
+    },
+    {
+     "id": "tray",
+     "name": "Mounting tray"
+    },
+    {
+     "id": "esp32",
+     "name": "ESP32, antenna up"
+    },
+    {
+     "id": "ec-driver",
+     "name": "EC driver, polarity flip"
+    },
+    {
+     "id": "silica",
+     "name": "Silica gel"
+    },
+    {
+     "id": "humidity",
+     "name": "Humidity card"
+    },
+    {
+     "id": "ht7333",
+     "name": "HT7333 3V3"
+    },
+    {
+     "id": "tds-board",
+     "name": "TDS board"
+    },
+    {
+     "id": "turb-board",
+     "name": "Turbidity + divider"
+    },
+    {
+     "id": "terminal",
+     "name": "Terminal block"
+    },
+    {
+     "id": "drip-loop",
+     "name": "Drip loop"
+    },
+    {
+     "id": "solar-qd",
+     "name": "Solar quick-disconnect"
+    },
+    {
+     "id": "ads1115",
+     "name": "ADS1115"
+    },
+    {
+     "id": "reed",
+     "name": "Reed switch"
+    },
+    {
+     "id": "pullup",
+     "name": "4.7k pull-up (temp)"
+    },
+    {
+     "id": "mosfet",
+     "name": "MOSFET switch"
+    },
+    {
+     "id": "cn3791",
+     "name": "CN3791 solar charger"
+    },
+    {
+     "id": "boost",
+     "name": "Boost 5V"
+    },
+    {
+     "id": "ph-board",
+     "name": "pH board + BNC"
+    },
+    {
+     "id": "cells",
+     "name": "18650 battery pack"
+    }
+   ],
+   "parameters": [],
+   "colors": {
+    "hues": {
+     "bowl": 205,
+     "tray": 215,
+     "esp32": 145,
+     "ec-driver": 20,
+     "silica": 60,
+     "humidity": 175,
+     "ht7333": 330,
+     "tds-board": 250,
+     "turb-board": 290,
+     "terminal": 35,
+     "drip-loop": 45,
+     "solar-qd": 15,
+     "ads1115": 160,
+     "reed": 100,
+     "pullup": 265,
+     "mosfet": 5,
+     "cn3791": 310,
+     "boost": 230,
+     "ph-board": 350,
+     "cells": 120
+    },
+    "fills": [
+     "bowl",
+     "tray",
+     "esp32",
+     "ec-driver",
+     "silica",
+     "humidity",
+     "ht7333",
+     "tds-board",
+     "turb-board",
+     "terminal",
+     "solar-qd",
+     "ads1115",
+     "reed",
+     "pullup",
+     "mosfet",
+     "cn3791",
+     "boost",
+     "ph-board",
+     "cells"
+    ]
+   },
+   "short": "Inside",
+   "angle": [
+    -101,
+    44
+   ]
+  }
+ ]
+}

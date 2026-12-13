@@ -1,26 +1,641 @@
+/*
+ * Design tokens adapted from esqia, MIT License, Copyright (c) 2026 Jakub Krehel.
+ * See THIRD_PARTY_LICENSE_esqia.md.
+ * Merged with the project's own tokens (Aekkarat W.), which win on conflicts.
+ */
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant hover-hover (@media (hover: hover) and (pointer: fine));
+/* The theme is chosen by `data-theme` on <html>, see lib/theme.ts. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@utility ease {
+  transition-timing-function: ease;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@utility interactive {
+  transition-timing-function: ease-out;
+  transition-duration: var(--duration-fast);
+  transition-property: color, background-color, border-color, box-shadow, scale;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@utility pressable {
+  &:active:not(:disabled) {
+    scale: 0.97;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* A number field with its own − and + buttons. */
+/* A faintly dotted sheet, for a surface whose contents are being arranged. */
+@utility focus-ring {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* The range input inside Slider: unseen, with a thumb the size of the drawn one. */
+@utility slider {
+  width: 100%;
+  height: 24px;
+  appearance: none;
+  background: transparent;
+  cursor: grab;
+  opacity: 0;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 24px;
+  }
+
+  &::-moz-range-thumb {
+    width: 20px;
+    height: 24px;
+    border: 0;
+  }
+}
+
+@layer base {
+  :root {
+    /* Color */
+    --color-canvas: lab(100% 0 0);
+    --color-surface: var(--color-preview-bg);
+    --color-surface-muted: var(--color-gray-100);
+    --color-text: var(--color-gray-1200);
+    --color-text-muted: var(--color-gray-1100);
+    --color-text-paragraph: lab(27.964% -.0000149012 -.00000596046);
+    --color-border: var(--color-gray-400);
+    --color-border-strong: var(--color-gray-900);
+    --color-accent: var(--color-button-primary-from);
+    --color-primary: var(--color-accent);
+    --color-primary-foreground: lab(12.304% -.00000745058 0);
+    --color-secondary: var(--color-gray-200);
+    --color-secondary-foreground: var(--color-gray-1200);
+    --color-input: var(--color-gray-400);
+    --color-ring: #3d8bf8;
+    --color-card: var(--color-preview-bg);
+    --color-card-foreground: var(--color-gray-1200);
+    --color-popover: var(--color-preview-bg);
+    --color-popover-foreground: var(--color-gray-1200);
+    --color-danger: lab(48.6752% 74.4149 57.9848);
+    --color-success: lab(58.83% -51.1087 35.4495);
+    --color-warning: lab(60.5145% 34.7756 66.1556);
+    --color-selection-background: lab(91.525% -7.79095 -12.7807);
+    --color-selection-text: lab(12.304% -.00000745058 0);
+    --color-gray-background: lab(98.956% .0000298023 -.0000119209);
+    --color-gray-100: lab(98.956% .0000298023 -.0000119209);
+    --color-gray-200: lab(96.868% -.0000298023 0);
+    --color-gray-300: lab(94.78% 0 0);
+    --color-gray-400: lab(91.996% -.0000298023 .0000119209);
+    --color-gray-500: lab(89.212% -.0000298023 .0000119209);
+    --color-gray-600: lab(86.66% 0 0);
+    --color-gray-700: lab(82.716% 0 0);
+    --color-gray-800: lab(75.872% 0 0);
+    --color-gray-900: lab(58.588% 0 0);
+    --color-gray-1000: lab(54.76% 0 0);
+    --color-gray-1100: lab(46.872% 0 -.0000119209);
+    --color-gray-1200: lab(12.304% -.00000745058 0);
+    --color-contrib-0: var(--color-gray-400);
+    --color-contrib-1: lab(86.0893% -34.7087 23.7459);
+    --color-contrib-2: lab(70.536% -52.8151 37.5064);
+    --color-contrib-3: lab(58.6694% -46.4816 33.3811);
+    --color-contrib-4: lab(40.8542% -33.8731 22.3601);
+    --color-preview-bg: oklch(1 0 0);
+    --color-preview-border: var(--color-gray-400);
+    --color-danger-text: var(--color-danger);
+    --color-danger-solid: oklch(0.637 0.237 25.331);
+    --color-danger-solid-hover: oklch(0.577 0.245 27.325);
+    /* Chart line. Checked for contrast against the card in each theme. */
+    --color-series-1: #2a78d6;
+    --color-tone-info: #66a1ff;
+    --color-diff-added: color(display-p3 0.266455 0.667541 0.435918);
+    --color-diff-removed: color(display-p3 0.838044 0.219378 0.220424);
+    --color-diff-added-tint: --alpha(var(--color-diff-added) / 20%);
+    --color-diff-added-mark: --alpha(var(--color-diff-added) / 30%);
+    --color-diff-removed-tint: --alpha(var(--color-diff-removed) / 20%);
+    --color-diff-removed-mark: --alpha(var(--color-diff-removed) / 30%);
+    --color-syntax-program: color(display-p3 0.391345 0.215644 0.85356);
+    --color-syntax-argument: color(display-p3 0.259723 0.647032 0.276349);
+    --color-tone-info-soft: #ecf2ff;
+    --color-tone-info-ink: #1d4fa8;
+    --color-tone-success: #66dc7f;
+    --color-tone-success-soft: #eef9f0;
+    --color-tone-success-ink: #196b31;
+    --color-tone-warning: #f28e36;
+    --color-tone-warning-soft: #fef2e8;
+    --color-tone-warning-ink: #97490a;
+    --color-tone-danger: #f56b6b;
+    --color-tone-danger-soft: #feeeee;
+    --color-tone-danger-ink: #a82a2a;
+    --color-syntax-program: color(display-p3 0.391345 0.215644 0.85356);
+    --color-syntax-argument: color(display-p3 0.259723 0.647032 0.276349);
+    --color-button-primary-from: oklch(74.6% 0.16 232.661);
+    --color-button-primary-to: oklch(68.5% 0.169 237.323);
+    --color-button-danger-from: oklch(68% 0.2 25);
+    --color-button-danger-to: oklch(60% 0.22 27);
+    --shadow-border: 0px 0px 0px 1px rgba(0, 0, 0, 0.06);
+    --shadow-custom: 0 0 0 1px lab(0% 0 0/.06), 0 1px 2px -1px lab(0% 0 0/.06), 0 2px 4px 0 lab(0% 0 0/.04);
+    --shadow-float: 0 0 0 1px lab(0% 0 0/.06), 0 4px 12px -2px lab(0% 0 0/.08), 0 16px 40px -8px lab(0% 0 0/.16);
+    --shadow-custom-hover:
+      0px 0px 0px 1px rgba(0, 0, 0, 0.08), 0px 1px 2px -1px rgba(0, 0, 0, 0.08),
+      0px 2px 4px 0px rgba(0, 0, 0, 0.06);
+
+    --type-caption-size: .75rem;
+    --type-caption-line-height: 1.6;
+    --type-caption-weight: 500;
+    --type-caption-tracking: 0;
+    --type-ui-size: .875rem;
+    --type-ui-line-height: 1.6;
+    --type-ui-weight: 400;
+    --type-ui-tracking: 0;
+    --type-body-size: 1rem;
+    --type-body-line-height: 1.75;
+    --type-body-weight: 400;
+    --type-body-tracking: 0;
+    --type-body-measure: 68ch;
+    --type-body-large-size: 1.125rem;
+    --type-body-large-line-height: 1.75;
+    --type-body-large-weight: 400;
+    --type-body-large-tracking: 0;
+    --type-heading-1-size: clamp(2rem, 4.5vw, 3rem);
+    --type-heading-1-line-height: 1.2;
+    --type-heading-1-weight: 600;
+    --type-heading-1-tracking: -.02em;
+    --type-heading-2-size: clamp(1.75rem, 3.4vw, 2.25rem);
+    --type-heading-2-line-height: 1.25;
+    --type-heading-2-weight: 600;
+    --type-heading-2-tracking: -.02em;
+    --type-heading-3-size: clamp(1.5rem, 2.8vw, 1.875rem);
+    --type-heading-3-line-height: 1.3;
+    --type-heading-3-weight: 550;
+    --type-heading-3-tracking: -.01em;
+    --type-heading-4-size: clamp(1.25rem, 2.3vw, 1.5rem);
+    --type-heading-4-line-height: 1.45;
+    --type-heading-4-weight: 550;
+    --type-heading-4-tracking: -.01em;
+    --type-heading-5-size: clamp(1.125rem, 1.9vw, 1.25rem);
+    --type-heading-5-line-height: 1.5;
+    --type-heading-5-weight: 500;
+    --type-heading-5-tracking: 0;
+    --type-heading-6-size: 1.125rem;
+    --type-heading-6-line-height: 1.5;
+    --type-heading-6-weight: 500;
+    --type-heading-6-tracking: 0;
+    --spacing-1: .25rem;
+    --spacing-2: .5rem;
+    --spacing-3: .75rem;
+    --spacing-4: 1rem;
+    --spacing-5: 1.25rem;
+    --spacing-6: 1.5rem;
+    --spacing-8: 2rem;
+    --spacing-10: 2.5rem;
+    --spacing-12: 3rem;
+    --spacing-16: 4rem;
+    --thumbnail-padding: 3px;
+    --panel-padding: 4px;
+    --duration-fast: .15s;
+    --duration-normal: .25s;
+    --duration-slow: .4s;
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --color-canvas: #101010;
+    --color-series-1: #3987e5;
+    --color-gray-background: #101010;
+    --color-accent: var(--color-button-primary-from);
+    --color-danger: oklch(0.704 0.191 22.216);
+    --color-success: oklch(0.72 0.17 150);
+    --color-warning: oklch(0.75 0.16 65);
+    --color-selection-background: oklch(0.36 0.07 245);
+    --color-selection-text: var(--color-gray-1200);
+    --color-contrib-1: lab(40.8542% -33.8731 22.3601);
+    --color-contrib-2: lab(58.6694% -46.4816 33.3811);
+    --color-contrib-3: lab(70.536% -52.8151 37.5064);
+    --color-contrib-4: lab(86.0893% -34.7087 23.7459);
+    --color-gray-100: oklch(0.215 0 0);
+    --color-gray-200: oklch(0.24 0 0);
+    --color-gray-300: oklch(0.268 0 0);
+    --color-gray-400: oklch(0.282 0 0);
+    --color-gray-500: oklch(0.313 0 0);
+    --color-gray-600: oklch(0.348 0 0);
+    --color-gray-700: oklch(0.402 0 0);
+    --color-gray-800: oklch(0.489 0 0);
+    --color-gray-900: oklch(0.538 0 0);
+    --color-gray-1000: oklch(0.583 0 0);
+    --color-gray-1100: oklch(0.773 0 0);
+    --color-gray-1200: oklch(0.949 0 0);
+    --color-preview-bg: oklch(0.195 0 0);
+    --color-preview-border: oklch(0.255 0 0);
+    --color-text-paragraph: oklch(0.89 0 0);
+    --color-danger-text: var(--color-danger);
+    --color-danger-solid: oklch(0.637 0.237 25.331);
+    --color-danger-solid-hover: oklch(0.577 0.245 27.325);
+    --color-diff-added: color(display-p3 0.304148 0.80179 0.517191);
+    --color-diff-removed: color(display-p3 1 0.250216 0.262337);
+    --color-diff-added-tint: --alpha(var(--color-diff-added) / 10%);
+    --color-diff-added-mark: --alpha(var(--color-diff-added) / 25%);
+    --color-diff-removed-tint: --alpha(var(--color-diff-removed) / 10%);
+    --color-diff-removed-mark: --alpha(var(--color-diff-removed) / 25%);
+    --color-syntax-program: color(display-p3 0.615613 0.445256 1);
+    --color-syntax-argument: color(display-p3 0.451324 0.823458 0.446819);
+    --color-tone-info-soft: color-mix(in oklab, var(--color-tone-info) 16%, transparent);
+    --color-tone-info-ink: #a9c8ff;
+    --color-tone-success-soft: color-mix(in oklab, var(--color-tone-success) 16%, transparent);
+    --color-tone-success-ink: #a4ecb2;
+    --color-tone-warning-soft: color-mix(in oklab, var(--color-tone-warning) 16%, transparent);
+    --color-tone-warning-ink: #ffc392;
+    --color-tone-danger-soft: color-mix(in oklab, var(--color-tone-danger) 16%, transparent);
+    --color-tone-danger-ink: #ffb0b0;
+    --color-syntax-program: color(display-p3 0.615613 0.445256 1);
+    --color-syntax-argument: color(display-p3 0.451324 0.823458 0.446819);
+    --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-custom: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --shadow-float: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+    --shadow-custom-hover: 0 0 0 1px rgba(255, 255, 255, 0.13);
+    color-scheme: dark;
+  }
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentColor);
+  }
+
+  * {
+    outline-color: var(--color-gray-900);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  button,
+  a,
+  input,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-1100);
+  }
+
+  dialog {
+    margin: auto;
+  }
+
+  /* CodeBlock token colours, set by shiki as variables. */
+  code[data-theme] span {
+    color: var(--shiki-light);
+  }
+
+  :root[data-theme="dark"] code[data-theme] span {
+    color: var(--shiki-dark);
+  }
+
+  /* Drawer: vaul paints a filler past the panel's edge, which would cover the
+     gap around a floating panel. */
+  html [data-vaul-drawer][data-vaul-drawer-direction]::after {
+    display: none;
+  }
+
+  /* Drawer: vaul has no reduced-motion setting of its own. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-vaul-drawer],
+    [data-vaul-overlay] {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  *:focus-visible {
+    @apply focus-ring;
+  }
+
+  ::selection {
+    background-color: var(--color-selection-background);
+    color: var(--color-selection-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* `static`: ArcSlider mixes these by name, so they must exist as variables. */
+@theme static {
+  /* Reading bands, taken from the five colours of Thailand's air quality index. */
+  --color-level-1: oklch(0.72 0.14 235);
+  --color-level-2: oklch(0.74 0.17 148);
+  --color-level-3: oklch(0.83 0.16 92);
+  --color-level-4: oklch(0.73 0.17 55);
+  --color-level-5: oklch(0.63 0.22 27);
+}
+
+@theme inline {
+  --color-gray-background: var(--color-gray-background);
+  --color-gray-100: var(--color-gray-100);
+  --color-gray-200: var(--color-gray-200);
+  --color-gray-300: var(--color-gray-300);
+  --color-gray-400: var(--color-gray-400);
+  --color-gray-500: var(--color-gray-500);
+  --color-gray-600: var(--color-gray-600);
+  --color-gray-700: var(--color-gray-700);
+  --color-gray-800: var(--color-gray-800);
+  --color-gray-900: var(--color-gray-900);
+  --color-gray-1000: var(--color-gray-1000);
+  --color-gray-1100: var(--color-gray-1100);
+  --color-gray-1200: var(--color-gray-1200);
+
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-muted: var(--color-surface-muted);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-input: var(--color-input);
+  --color-ring: var(--color-ring);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-card-foreground);
+  --color-popover: var(--color-popover);
+  --color-popover-foreground: var(--color-popover-foreground);
+  --color-danger: var(--color-danger);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-selection-background: var(--color-selection-background);
+  --color-selection-text: var(--color-selection-text);
+  --color-contrib-0: var(--color-contrib-0);
+  --color-contrib-1: var(--color-contrib-1);
+  --color-contrib-2: var(--color-contrib-2);
+  --color-contrib-3: var(--color-contrib-3);
+  --color-contrib-4: var(--color-contrib-4);
+
+  --color-series-1: var(--color-series-1);
+  --color-tone-info: var(--color-tone-info);
+  --color-diff-added: var(--color-diff-added);
+  --color-diff-removed: var(--color-diff-removed);
+  --color-diff-added-tint: var(--color-diff-added-tint);
+  --color-diff-added-mark: var(--color-diff-added-mark);
+  --color-diff-removed-tint: var(--color-diff-removed-tint);
+  --color-diff-removed-mark: var(--color-diff-removed-mark);
+  --color-syntax-program: var(--color-syntax-program);
+  --color-syntax-argument: var(--color-syntax-argument);
+  --color-react: #149eca;
+  --color-typescript: #3178c6;
+  --color-tone-info-soft: var(--color-tone-info-soft);
+  --color-tone-info-ink: var(--color-tone-info-ink);
+  --color-tone-success: var(--color-tone-success);
+  --color-tone-success-soft: var(--color-tone-success-soft);
+  --color-tone-success-ink: var(--color-tone-success-ink);
+  --color-tone-warning: var(--color-tone-warning);
+  --color-tone-warning-soft: var(--color-tone-warning-soft);
+  --color-tone-warning-ink: var(--color-tone-warning-ink);
+  --color-tone-danger: var(--color-tone-danger);
+  --color-tone-danger-soft: var(--color-tone-danger-soft);
+  --color-tone-danger-ink: var(--color-tone-danger-ink);
+  --color-syntax-program: var(--color-syntax-program);
+  --color-syntax-argument: var(--color-syntax-argument);
+
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-text);
+  --color-ink-primary: var(--color-gray-1200);
+  --color-ink-secondary: var(--color-gray-1100);
+  --color-ink-tertiary: var(--color-gray-1000);
+  --color-ink-faint: var(--color-gray-900);
+  --color-ink-decorative: var(--color-gray-800);
+  --color-line-faint: var(--color-gray-200);
+  --color-line: var(--color-gray-400);
+  --color-accent: var(--color-accent);
+  --background-color-raised: var(--color-gray-100);
+  --background-color-subtle: var(--color-gray-200);
+  --background-color-emphasis: var(--color-gray-400);
+  --background-color-scrollbar: var(--color-gray-600);
+  --color-preview-bg: var(--color-preview-bg);
+  --color-preview-border: var(--color-preview-border);
+  --color-text-paragraph: var(--color-text-paragraph);
+  --color-danger-text: var(--color-danger-text);
+  --color-danger-solid: var(--color-danger-solid);
+  --color-danger-solid-hover: var(--color-danger-solid-hover);
+
+  --shadow-border: var(--shadow-border);
+  --color-button-primary-from: var(--color-button-primary-from);
+  --color-button-primary-to: var(--color-button-primary-to);
+  --color-button-danger-from: var(--color-button-danger-from);
+  --color-button-danger-to: var(--color-button-danger-to);
+  --shadow-button-primary:
+    inset 0 0 1px 1px rgb(255 255 255 / 0.06), 0 1.5px 2px 0 rgb(0 0 0 / 0.1),
+    0 0 0 1px var(--color-button-primary-to);
+  --shadow-button-danger:
+    inset 0 0 1px 1px rgb(255 255 255 / 0.06), 0 1.5px 2px 0 rgb(0 0 0 / 0.1),
+    0 0 0 1px var(--color-button-danger-to);
+  --shadow-custom: var(--shadow-custom);
+  --shadow-float: var(--shadow-float);
+  --shadow-custom-hover: var(--shadow-custom-hover);
+
+  /* Latin renders in Inter; Thai falls through to Anuphan. */
+  --font-sans: var(--font-inter), var(--font-anuphan), sans-serif;
+  --font-english: var(--font-inter), var(--font-anuphan), sans-serif;
+  --font-thai: var(--font-anuphan), var(--font-inter), sans-serif;
+  --font-mono: var(--font-geist-mono), var(--font-anuphan), monospace;
+  --font-code: var(--font-geist-mono), var(--font-anuphan), monospace;
+  /* Extra tile tones for CellButton and TileFace, in both themes. */
+  --color-water: oklch(0.76 0.14 235);
+  --color-water-low: oklch(0.8 0.13 88);
+  --color-lamp: oklch(0.84 0.16 85);
+
+  /* StatePicker: a tool panel that stays dark in both themes. */
+  --color-menu: oklch(0.269 0 0);
+  --color-menu-hover: oklch(0.32 0 0);
+  --color-menu-active: oklch(0.38 0 0);
+  --color-menu-line: oklch(0.36 0 0);
+  --color-menu-ink: oklch(0.97 0 0);
+  --color-menu-ink-secondary: oklch(0.7 0 0);
+
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-line-height);
+  --text-caption--font-weight: var(--type-caption-weight);
+  --text-caption--letter-spacing: var(--type-caption-tracking);
+  --text-ui: var(--type-ui-size);
+  --text-ui--line-height: var(--type-ui-line-height);
+  --text-ui--font-weight: var(--type-ui-weight);
+  --text-ui--letter-spacing: var(--type-ui-tracking);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-line-height);
+  --text-body--font-weight: var(--type-body-weight);
+  --text-body--letter-spacing: var(--type-body-tracking);
+  --text-body-large: var(--type-body-large-size);
+  --text-body-large--line-height: var(--type-body-large-line-height);
+  --text-body-large--font-weight: var(--type-body-large-weight);
+  --text-body-large--letter-spacing: var(--type-body-large-tracking);
+  --text-heading-1: var(--type-heading-1-size);
+  --text-heading-1--line-height: var(--type-heading-1-line-height);
+  --text-heading-1--font-weight: var(--type-heading-1-weight);
+  --text-heading-1--letter-spacing: var(--type-heading-1-tracking);
+  --text-heading-2: var(--type-heading-2-size);
+  --text-heading-2--line-height: var(--type-heading-2-line-height);
+  --text-heading-2--font-weight: var(--type-heading-2-weight);
+  --text-heading-2--letter-spacing: var(--type-heading-2-tracking);
+  --text-heading-3: var(--type-heading-3-size);
+  --text-heading-3--line-height: var(--type-heading-3-line-height);
+  --text-heading-3--font-weight: var(--type-heading-3-weight);
+  --text-heading-3--letter-spacing: var(--type-heading-3-tracking);
+  --text-heading-4: var(--type-heading-4-size);
+  --text-heading-4--line-height: var(--type-heading-4-line-height);
+  --text-heading-4--font-weight: var(--type-heading-4-weight);
+  --text-heading-4--letter-spacing: var(--type-heading-4-tracking);
+  --text-heading-5: var(--type-heading-5-size);
+  --text-heading-5--line-height: var(--type-heading-5-line-height);
+  --text-heading-5--font-weight: var(--type-heading-5-weight);
+  --text-heading-5--letter-spacing: var(--type-heading-5-tracking);
+  --text-heading-6: var(--type-heading-6-size);
+  --text-heading-6--line-height: var(--type-heading-6-line-height);
+  --text-heading-6--font-weight: var(--type-heading-6-weight);
+  --text-heading-6--letter-spacing: var(--type-heading-6-tracking);
+  --text-small: 13px;
+  --container-measure: var(--type-body-measure);
+  --font-weight-book: 450;
+  --font-weight-demibold: 550;
+
+  --radius-xs: .25rem;
+  --radius-sm: .375rem;
+  --radius-md: .5rem;
+  --radius-lg: .75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-thumbnail-inner: 6px;
+  --radius-thumbnail: calc(6px + 3px);
+  --radius-panel-inner: 12px;
+  --radius-panel: calc(12px + 4px);
+  --radius-contribution: 2px;
+  --shadow-xs: 0 1px 2px lab(0% 0 0/.04);
+  --shadow-sm: 0 1px 3px lab(0% 0 0/.06);
+  --shadow-md: 0 4px 12px lab(0% 0 0/.08);
+  --shadow-lg: 0 8px 24px lab(0% 0 0/.1);
+  --radius-5: 5px;
+  --radius-7: 7px;
+  --radius-10: 10px;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* PixelSignal: one lit pixel, then a fading trail, in hard steps. */
+  --animate-pixel-signal: pixel-signal 1.6s step-end infinite;
+
+  /* Type-in: a block drawn left to right in hard steps, like text being typed. */
+  --animate-type-in: type-in 0.7s steps(10, end) both;
+
+  /* Sweep: a window of light that runs across a row, over and over. Distances are SVG units. */
+  --animate-sweep: sweep 2.4s steps(36, end) infinite;
+
+  @keyframes sweep {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(76px);
+    }
+  }
+
+  /* Enter: fades up into place once the rest of the page has settled. */
+  --animate-enter: enter 0.5s var(--ease-standard) both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes type-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes pixel-signal {
+    0% {
+      fill: var(--color-ring);
+      opacity: 1;
+    }
+    10% {
+      fill: currentColor;
+      opacity: 0.9;
+    }
+    20% {
+      fill: currentColor;
+      opacity: 0.45;
+    }
+    30%,
+    100% {
+      opacity: 0;
+    }
+  }
+}
+
+
+/* The hamburger: two bars that turn into a cross while `data-open` is set. */
+.menu-icon .menu-bar {
+  transform-origin: 12px 12px;
+}
+
+.menu-icon .menu-bar-top {
+  transform: translateY(-4px);
+}
+
+.menu-icon .menu-bar-bottom {
+  transform: translateY(4px);
+}
+
+.menu-icon[data-open] .menu-bar-top {
+  transform: rotate(45deg);
+}
+
+.menu-icon[data-open] .menu-bar-bottom {
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-icon .menu-bar {
+    transition: transform var(--duration-normal) var(--ease-standard);
+  }
 }
