@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Button from "@/components/ui/button";
-import { CloseIcon, MinusIcon, PlusIcon, RefreshIcon } from "@/components/ui/icons";
+import { CloseIcon, FanIcon, MinusIcon, PlusIcon, RefreshIcon, StopIcon } from "@/components/ui/icons";
+import { SCENARIOS } from "@/components/ui/pond-scenarios";
 import SegmentedControl from "@/components/ui/segmented-control";
+import { pondActions, usePond } from "@/lib/pond-store";
+import { cn } from "@/lib/utils";
 
 const SCENES = [
   { label: "Buoy", value: "hero" },
@@ -14,6 +17,11 @@ const SCENES = [
 const FORMS = [
   { label: "Expanded", value: "exploded" },
   { label: "Assembled", value: "assembled" },
+] as const;
+
+const MODES = [
+  { label: "Auto", value: "auto" },
+  { label: "Manual", value: "manual" },
 ] as const;
 
 const STEP = 1.25;
@@ -43,9 +51,15 @@ export default function Model3DViewer() {
   const [labels, setLabels] = useState(true);
   const [shell, setShell] = useState(false);
 
-  function send(message: object) {
+  const send = useCallback((message: object) => {
     frame.current?.contentWindow?.postMessage({ src: "aquaguard", ...message }, window.location.origin);
-  }
+  }, []);
+
+  // The model's aerator wheel follows the real motor state.
+  const pond = usePond();
+  const aerator = pond?.aerator ?? false;
+  const syncAerator = useCallback(() => send({ cmd: "aerator", on: aerator }), [aerator, send]);
+  useEffect(syncAerator, [syncAerator]);
 
   function show(nextScene: typeof scene, nextForm: typeof form) {
     setScene(nextScene);
@@ -64,7 +78,7 @@ export default function Model3DViewer() {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-canvas text-ink-primary">
-      <iframe className="absolute inset-0 size-full border-0" ref={frame} src="/model3d/index.html?v=23" title="Model AquaGuard 3D" />
+      <iframe className="absolute inset-0 size-full border-0" onLoad={syncAerator} ref={frame} src="/model3d/index.html?v=25" title="Model AquaGuard 3D" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-3 p-4 sm:p-6">
         <div className="pointer-events-auto flex items-center gap-0.5 rounded-full bg-card pr-1 shadow-custom">
@@ -81,6 +95,61 @@ export default function Model3DViewer() {
           <CloseIcon />
         </Link>
       </header>
+
+      {pond && (
+        <div
+          aria-label="Scenarios"
+          className="absolute top-1/2 right-4 z-10 flex -translate-y-1/2 flex-col gap-1 rounded-3xl bg-card p-1 shadow-custom sm:right-6"
+          role="group"
+        >
+          {SCENARIOS.map((item) => {
+            const active = item.value === pond.scenario;
+            return (
+              <button
+                aria-pressed={active}
+                className={cn(
+                  "interactive pressable flex h-10 items-center gap-2 rounded-full px-3 text-ui font-medium [&_svg]:size-4",
+                  active ? "bg-subtle text-ink-primary shadow-custom" : "text-ink-secondary hover:bg-subtle hover:text-ink-primary",
+                )}
+                key={item.value}
+                onClick={() => pondActions.setScenario(item.value)}
+                title={item.detail}
+                type="button"
+              >
+                <span aria-hidden="true" className={cn("flex", active && "text-series-1")}>
+                  {item.icon}
+                </span>
+                <span className="max-sm:sr-only">{item.label}</span>
+              </button>
+            );
+          })}
+          <div className="flex flex-col gap-1 border-t border-line pt-1">
+            <SegmentedControl className="max-sm:hidden" flat label="Motor mode" onChange={pondActions.setMode} options={MODES} value={pond.mode} />
+            {/* The narrow panel has room for one button that flips the mode. */}
+            <button
+              aria-label={`Motor mode: ${pond.mode}. Switch mode`}
+              className="interactive pressable flex h-10 items-center justify-center rounded-full px-1 text-caption font-semibold text-ink-primary hover:bg-subtle sm:hidden"
+              onClick={() => pondActions.setMode(pond.mode === "auto" ? "manual" : "auto")}
+              type="button"
+            >
+              {pond.mode === "auto" ? "Auto" : "Manual"}
+            </button>
+            {pond.mode === "manual" && (
+              <button
+                className="interactive pressable flex h-10 items-center justify-center gap-2 rounded-full px-3 text-ui font-medium text-ink-primary hover:bg-subtle disabled:opacity-50 [&_svg]:size-4"
+                disabled={pond.stopped}
+                onClick={() => pondActions.setAerator(!aerator)}
+                type="button"
+              >
+                <span aria-hidden="true" className="flex">
+                  {aerator ? <StopIcon /> : <FanIcon />}
+                </span>
+                <span className="max-sm:sr-only">{aerator ? "Stop motor" : "Start motor"}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-3 pt-2 pb-4">
         <div

@@ -100,7 +100,7 @@ header p{margin:0;color:var(--ink-muted);font-size:14px}
 #vcHome{display:none!important;position:absolute;left:-6px;top:-6px;width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.05);color:#6b6b6b;cursor:pointer;display:grid;place-items:center;transition:background-color .15s}
 #vcHome:hover{background:#f3f3f3;color:#1a1a1a}
 #vcHome svg{width:14px;height:14px}
-html.still #vc{display:none}
+html.still #vc,html.still #ov{display:none}
 html.shot body,html.shot .viewer,html.shot .wrap{background:transparent!important}
 @media (max-width:640px){.bar{padding-inline:12px;top:56px}}
 html.still .bar,html.still .cap,html.still #lbls{display:none}
@@ -518,17 +518,21 @@ const fish=[[0,1,34,28,.16,0,1,19],[1,2,52,44,.11,2,-1,20],[4,3,42,56,.13,4,1,18
   const g=koi(type,seed*7919,len);g.userData.o={rx,rz,w:w*dir,ph};g.userData.sd=blob(len*1.3,len*.7);G.env.add(g);return g;});
 /* a small school */
 const school=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.5,3.4,6),new THREE.MeshStandardMaterial({color:0x26324f,roughness:.4}));m.geometry.rotateZ(PI/2);m.geometry.rotateY(0);m.scale.set(1,.5,.6);m.userData={ox:(Math.random()-.5)*14,oz:(Math.random()-.5)*14,ph:Math.random()*6};G.env.add(m);school.push(m);}
-let pondPrev=0,simAcc=0,ringAcc=0,pondHid=false;
+// The water only moves while the aerator runs; `flow` eases between still (0) and running (1).
+let pondPrev=0,simAcc=0,ringAcc=0,aerRingAcc=0,waterT=0,flow=0,pondHid=false;
 function pondFrame(t,still){
   if(!pondHid){water.visible=false;ripples.forEach(r=>r.visible=false);pondHid=true;}
   const dt=Math.min(.05,Math.max(0,t-pondPrev));pondPrev=t;const ft=still?0:t;
-  waterMat.uniforms.uTime.value=ft;
+  flow+=((aerOn&&!still?1:0)-flow)*.04;waterT+=dt*flow*5;const moving=aerOn&&!still;
+  waterMat.uniforms.uTime.value=waterT;
   if(!still){simAcc+=dt;while(simAcc>1/30){simAcc-=1/30;simStep();}
-    ringAcc+=dt;if(ringAcc>.5){ringAcc=0;for(let k=0;k<6;k++){const a=k*PI/3+t;splash(Math.cos(a)*14.8,Math.sin(a)*14.8,-.12);}}}
+    if(moving){ringAcc+=dt;if(ringAcc>.5){ringAcc=0;for(let k=0;k<6;k++){const a=k*PI/3+t;splash(Math.cos(a)*14.8,Math.sin(a)*14.8,-.12);}}
+      // Waves thrown off along the paddle wheel.
+      aerRingAcc+=dt;if(aerRingAcc>.22){aerRingAcc=0;const s=aer.scale.x,cs=Math.cos(aer.rotation.y),sn=Math.sin(aer.rotation.y);[-28,0,28].forEach(z=>[-30,30].forEach(x=>splash(aer.position.x+(x*cs+z*sn)*s,aer.position.z+(z*cs-x*sn)*s,-.35+Math.random()*.2)));}}}
   fish.forEach(g=>{const o=g.userData.o,a=ft*o.w+o.ph,sg=Math.sign(o.w),x=o.rx*Math.cos(a),z=o.rz*Math.sin(a),dx=-o.rx*Math.sin(a)*sg,dz=o.rz*Math.cos(a)*sg,th=Math.atan2(dz,dx);
     g.position.set(x,-7.55+Math.sin(ft*.6+o.ph)*.15,z);g.rotation.y=-th;bend(g,o.ph,5.5,ft);
     g.userData.sd.position.set(x+2.4,-7.97,z+2.4);g.userData.sd.rotation.z=th;
-    if(!still)splash(x+Math.cos(th)*g.userData.len*.5,z+Math.sin(th)*g.userData.len*.5,-.05);});
+    if(moving)splash(x+Math.cos(th)*g.userData.len*.5,z+Math.sin(th)*g.userData.len*.5,-.05);});
   const Lx=44*Math.cos(ft*.19)+10*Math.sin(ft*.43),Lz=38*Math.sin(ft*.23),Vx=-44*.19*Math.sin(ft*.19)+10*.43*Math.cos(ft*.43),Vz=38*.23*Math.cos(ft*.23),hd=Math.atan2(Vz,Vx);
   school.forEach((m,i)=>{const u=m.userData;m.position.set(Lx+u.ox+Math.sin(ft*1.7+u.ph)*1.4,-8.4,Lz+u.oz+Math.cos(ft*1.3+u.ph)*1.4);m.rotation.y=-hd+Math.sin(ft*5+u.ph)*.25;});
   leaves.forEach(d=>{const gi=Math.round((d.x/SIZE+.5)*SIM),gj=Math.round((d.z/SIZE+.5)*SIM),hh=hNow[gj*SIM+gi]||0;
@@ -546,6 +550,8 @@ const aer=new THREE.Group();aer.position.set(-135,-8,-55);aer.scale.setScalar(.7
 const mFloat=M(0x2c5fa8,{roughness:.4}),mAerS=M(0x9aa1a7,{metalness:.8,roughness:.38}),mPad=M(0xc9ced2,{metalness:.7,roughness:.4,side:DS});
 [-55,55].forEach(z=>{const f=cyl(16,16,190,mFloat,24);f.rotation.z=PI/2;put(aer,f,0,0,z);put(aer,box(190,3,4,mAerS),0,24,z);});
 [-70,70].forEach(x=>{put(aer,box(4,3,114,mAerS),x,24,0);[-55,55].forEach(z=>put(aer,box(3,24,3,mAerS),x,12,z));});
+// Set by the dashboard's safety rules: the wheel turns only while the motor runs.
+let aerOn=false,aerSpeed=0,aerLast=0;
 const wheel=new THREE.Group();wheel.position.set(0,24,0);aer.add(wheel);
 {const sh=cyl(2.2,2.2,116,mAerS,12);sh.rotation.x=PI/2;wheel.add(sh);}
 [-34,34].forEach(z=>{const r=new THREE.Mesh(new THREE.TorusGeometry(44,1.2,6,48),mAerS);r.position.z=z;wheel.add(r);});
@@ -622,11 +628,11 @@ lab('Gap 1.5 cm',G.keel,V(0,-40.5,0),'treat');
 lab('Fish guard cage',G.keel,V(3.2,-41,3.2),'treat');
 lab('Nylon holder',G.keel,V(0,-31.8,2.8),'treat');
 lab('Keel gland',G.keel,V(0,-14.6,1.6),'bottom');
-lab('Aerator · AI switches it on via WiFi',aer,V(0,48,0),'hero');
+lab('Aerator · runs only on abnormal water',aer,V(0,48,0),'hero');
 
 /* ---------- views ---------- */
 const VIEWS={
-  hero:{t:'In the pond',d:'The 4 sensor legs sit 10–20 cm under water. The iron-plate treatment leg hangs lowest. In the distance, the paddle aerator that the AI switches on over WiFi.',dir:[.62,.24,.75],tg:[0,-15,0],r:38,env:1},
+  hero:{t:'In the pond',d:'The 4 sensor legs sit 10–20 cm under water. The iron-plate treatment leg hangs lowest. In the distance, the paddle aerator, which runs only when a reading is abnormal.',dir:[.62,.24,.75],tg:[0,-15,0],r:38,env:1},
   section:{t:'Cross-section',d:'Heavy parts sit low (battery, trim lead, iron-plate leg). Analog boards are on the middle shelf; the ESP32 and the treatment driver board are on top.',dir:[.2,.12,1],tg:[0,-15,0],r:38,section:1,wl:1},
   exploded:{t:'Exploded view',d:'Parts in assembly order along the centre axis, from the treatment leg up to the solar panel.',dir:[.6,.14,.8],tg:[0,-14,0],r:78,explode:1},
   interior:{t:'Open lid',d:'Board and wiring layout. The EC DRV board drives the iron plates and flips polarity; the pH and TDS boards sit diagonally apart.',dir:[.04,1,.45],tg:[0,-3,0],r:23,lidOff:1},
@@ -715,7 +721,7 @@ function frame(now){
   ripples.forEach(r=>{const p=(t*.12+r.userData.ph)%1;const s=14+p*22;r.scale.set(s,s,1);r.material.opacity=.38*(1-p);});
   if(G.env.visible){
     pondFrame(t,reduce);
-    if(!reduce)wheel.rotation.z=-t*.5;
+    {const dt=Math.min(.1,Math.max(0,t-aerLast));aerLast=t;aerSpeed+=((aerOn?1.6:0)-aerSpeed)*.05;if(!reduce)wheel.rotation.z-=aerSpeed*dt;}
     bubbles.forEach(b=>{const u=b.userData,p=(t*u.sp+u.ph)%1,y=-42+p*28,s=Math.min(1,Math.max(0,(y+33)/6)),r=s*5.5;
       b.position.set((1-s)*Math.cos(u.a)*.5+Math.cos(u.a)*r,y,(1-s)*u.z0+Math.sin(u.a)*r);
       const k=p>.85?(1-p)/.15:1;b.scale.setScalar(Math.max(.05,k));});
@@ -782,6 +788,7 @@ addEventListener('message',ev=>{
     const t=controls.target.clone(),off=camera.position.clone().sub(t);
     go(t.clone().add(off.setLength(Math.min(340,Math.max(5,off.length()/m.factor)))),t);
   }else if(m.cmd==='labels')labelsOn=m.on;
+  else if(m.cmd==='aerator')aerOn=!!m.on;
   else if(m.cmd==='xray')shellMats.forEach(x=>{x.transparent=m.on;x.opacity=m.on?.2:1;x.depthWrite=!m.on;x.needsUpdate=true;});
   else if(m.cmd==='shot'){renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='aquaguard-3d.png';a.click();}
 });

@@ -3,7 +3,7 @@ import { ArrowUpIcon, CircleCheckIcon, DropletIcon, EyeOffIcon } from "@/compone
 import { pondActions, type Scenario } from "@/lib/pond-store";
 import { cn } from "@/lib/utils";
 
-const SCENARIOS = [
+export const SCENARIOS = [
   { value: "normal", label: "Normal", detail: "All readings in range", icon: <CircleCheckIcon /> },
   { value: "acid", label: "pH drop", detail: "Water turns acidic", icon: <DropletIcon /> },
   { value: "turbid", label: "Murky water", detail: "Sediment stirred up", icon: <EyeOffIcon /> },

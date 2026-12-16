@@ -35,7 +35,7 @@ export default function PondOverview() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <PondModel3D className="md:col-span-2" />
+        <PondModel3D aerator={pond.aerator} className="md:col-span-2" />
         <Card>
           <CardHeader description="Measured by the buoy's probes" title="Water quality" />
           <CardList className="flex flex-1 flex-col">
